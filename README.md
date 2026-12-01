@@ -106,7 +106,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 npm run build
 ```
 
-Formatting targets project-owned code; retain the [GLib security backport](src-tauri/vendor/README.md) without unrelated formatting changes. On Linux, also run its optimized regression and verify the selected dependency graph:
+Formatting targets project-owned code. On Linux, run the optimized [GLib security regression](src-tauri/vendor/README.md) and verify that the application and harness resolve the same fixed upstream dependency:
 
 ```sh
 cargo test --manifest-path tests/glib-regression/Cargo.toml --release --locked

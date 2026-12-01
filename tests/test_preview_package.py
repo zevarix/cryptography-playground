@@ -59,18 +59,18 @@ class PreviewTests(unittest.TestCase):
             self.assertFalse((destination / "public/ignored.log").exists())
             self.assertFalse((destination / ".env").exists())
 
-    def test_patched_glib_links_to_exact_project_revision(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            base = root / 'src-tauri/vendor/glib'
-            base.mkdir(parents=True)
-            package = {'name': 'glib', 'version': '0.18.5', 'source': None, 'manifest_path': str(base / 'Cargo.toml')}
-            url, provenance = preview_notices.source_reference(root, package, 'a' * 40)
-            self.assertEqual(url, 'https://github.com/zevarix/cryptography-playground/tree/' + 'a' * 40 + '/src-tauri/vendor/glib')
-            self.assertEqual(provenance, [root / 'src-tauri/vendor/README.md'])
-            package['manifest_path'] = str(root / 'unreviewed/glib/Cargo.toml')
-            with self.assertRaisesRegex(ValueError, 'path dependency'):
-                preview_notices.source_reference(root, package, 'a' * 40)
+    def test_registry_glib_source_and_unreviewed_path_rejection(self):
+        package = {"name": "glib", "version": "0.22.11",
+                   "source": "registry+https://github.com/rust-lang/crates.io-index"}
+        self.assertEqual(preview_notices.source_reference(package),
+                         "https://crates.io/crates/glib/0.22.11")
+        package.update(version="0.18.5", source=None,
+                       manifest_path="src-tauri/vendor/glib/Cargo.toml")
+        with self.assertRaisesRegex(ValueError, "path dependency"):
+            preview_notices.source_reference(package)
+        package["source"] = "git+https://example.invalid/unreviewed"
+        with self.assertRaisesRegex(ValueError, "Unreviewed dependency source"):
+            preview_notices.source_reference(package)
 
     def test_runtime_closure_excludes_build_dev_and_proc_macro(self):
         def p(name, kind="lib"):
