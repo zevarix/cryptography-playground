@@ -1,25 +1,18 @@
-# GLib security backport
+# GLib security regression and retired backport
 
-This directory retains the published `glib 0.18.5` package under its original MIT license.
-The source package SHA-256 is `233daaf6e83ae6a12a52055f568f9d7cf4671dabb78ff9560ab6da230ce00ee5`.
+[GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g) affects
+GLib versions from 0.15.0 up to (but not including) 0.20.0. The original Tauri 2.12
+Linux/BSD dependency graph required GLib 0.18.5, so the project retained a
+checksum-verified backport of the upstream iterator fix.
 
-Tauri 2's Linux/BSD backend requires GTK 0.18 and its GLib 0.18 dependency.
-[GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g)
-affects optimized string-variant iteration in the published package.
-The upstream correction is
-[`b5a4071e439bef2b5eea76c3aa25e5ae84839e34`](https://github.com/gtk-rs/gtk-rs-core/commit/b5a4071e439bef2b5eea76c3aa25e5ae84839e34).
+Tauri 2.13 and its GTK 0.19 dependencies now resolve registry GLib and
+glib-macros 0.22.11. The upstream implementation retains the mutable output
+pointer correction; the local path patch is no longer selected. The historical
+vendored source, license, checksum and provenance remain available at
+[the last backport-bearing revision](https://github.com/zevarix/cryptography-playground/blob/f33b4fdc4533407711eb428febaffdd58fd339f3/src-tauri/vendor/README.md).
 
-Only `src/variant_iter.rs` differs from the published package: the output pointer
-is mutable and passed as `&mut p`, matching the upstream fix. This gives the C
-function an exclusive mutable output argument while the borrowed string remains
-tied to its immutable, type-checked parent variant.
-
-The application uses a Cargo path patch so this source is selected throughout the
-GTK dependency graph. The package version remains 0.18.5; it does not claim to be
-an upstream release. Retain [LICENSE](glib/LICENSE), [COPYRIGHT](glib/COPYRIGHT),
-and the original package metadata.
-
-The regression harness in `tests/glib-regression` executes the affected iterator
-operations in release mode. Remove this backport when the supported Tauri
-dependency graph resolves an upstream package containing the fix, and rerun the
-regression and native Linux checks.
+The optimized iterator regression in `tests/glib-regression` retains its original
+behavioral assertions. `ci/check_glib.py` requires one fixed upstream registry
+GLib and matching macro family in each Linux dependency graph, with identical
+resolved GLib and macro versions in the application and regression harness.
+Native Linux build and smoke tests remain required.
