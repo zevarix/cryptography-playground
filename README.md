@@ -117,6 +117,11 @@ For the isolated frontend smoke test, set `CHROME_EXECUTABLE` to an installed Ch
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the check workflow and native acceptance requirements.
 
+## Sponsorship
+
+You can support ongoing development, maintenance, testing, and documentation
+through [GitHub Sponsors](https://github.com/sponsors/zevarix).
+
 ## Licensing and project status
 
 Project-original code and documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their own terms.
